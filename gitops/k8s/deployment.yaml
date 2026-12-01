@@ -13,7 +13,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: ghcr.io/OWNER/REPO:latest
+          image: ghcr.io/ado-be/iac-demo:7cd18d9
           ports:
             - containerPort: 8080
           env:
