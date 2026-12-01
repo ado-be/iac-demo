@@ -1,0 +1,19 @@
+# Argo CD Application: "sleduj priečinok gitops/k8s v tomto repe a drž ho v klastri"
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: demo-app
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/OWNER/REPO.git   # <- vaše repo
+    targetRevision: main
+    path: gitops/k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true      # čo zmizne z Gitu, zmizne aj z klastra
+      selfHeal: true   # ručná zmena v klastri sa vráti podľa Gitu (drift)

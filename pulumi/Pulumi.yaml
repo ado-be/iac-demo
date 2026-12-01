@@ -1,0 +1,7 @@
+name: iac-demo
+runtime:
+  name: python
+  options:
+    toolchain: pip
+    virtualenv: venv
+description: Rovnaká lokálna Docker infra ako v ../terraform, napísaná v Pythone

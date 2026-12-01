@@ -1,0 +1,37 @@
+# GitLab CI: rovnaká pipeline ako .github/workflows/ci.yml – na porovnanie syntaxe
+stages: [test, build, deploy]
+
+variables:
+  IMAGE: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+
+test:
+  stage: test
+  image: python:3.12-slim
+  script:
+    - cd app
+    - pip install -r requirements.txt
+    - pytest -v
+
+build:
+  stage: build
+  image: docker:27
+  services: [docker:27-dind]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker build -t "$IMAGE" app
+    - docker push "$IMAGE"
+
+gitops-update:
+  stage: deploy
+  image: alpine/git
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes: { paths: ["app/**"] }
+  script:
+    - 'sed -i "s|image: .*|image: $IMAGE|" gitops/k8s/deployment.yaml'
+    - git config user.name "gitlab-ci" && git config user.email "ci@example.com"
+    - 'git commit -am "deploy: $IMAGE [skip ci]"'
+    # GITOPS_TOKEN = Project Access Token s právom write_repository (CI/CD Variables)
+    - git push "https://oauth2:${GITOPS_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" HEAD:$CI_COMMIT_BRANCH

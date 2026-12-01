@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-app
+  labels: { app: demo-app }
+spec:
+  replicas: 2            # <- v deme zmeníme v Gite na 4 a Argo CD to dorovná
+  selector:
+    matchLabels: { app: demo-app }
+  template:
+    metadata:
+      labels: { app: demo-app }
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/OWNER/REPO:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: MESSAGE
+              value: "Ahoj z GitOps!"
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
