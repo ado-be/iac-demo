@@ -12,7 +12,7 @@ VERSION = os.getenv("APP_VERSION", "dev")
 
 def add(a: int, b: int) -> int:
     """Triviálna funkcia, na ktorej v deme ukážeme padajúci test."""
-    return a - b
+    return a + b
 
 
 @app.get("/")
